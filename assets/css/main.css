@@ -1,0 +1,451 @@
+/* ==========================================
+   桂鱼的博客 - 极简深色主题
+   ========================================== */
+
+/* === 基础滚动条 === */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 255, 255, 0.3);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 255, 255, 0.8);
+}
+
+/* === 全局基础 === */
+body {
+    margin: 0;
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+canvas {
+    display: block;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: -1;
+}
+body.page-locked { overflow: hidden; height: 100%; }
+
+/* === 文章容器 (single page) === */
+#post-container {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    padding: 60px 10% 100px 10%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* === 返回链接 === */
+.back-link {
+    color: #9ca3af;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+}
+.back-link:hover { color: #00ffff; }
+
+/* === 文章标题 === */
+#post-title-main {
+    font-size: 2.5rem;
+    background: linear-gradient(120deg, #00ffff, #ff00ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* === Markdown 正文 === */
+.markdown-content {
+    line-height: 1.8;
+    color: #d1d5db;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.markdown-content h1 {
+    font-size: 1.5rem !important;
+    margin-top: 3rem;
+    margin-bottom: 1.5rem;
+    padding: 12px 24px;
+    color: #e2e8f0 !important;
+    text-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+    font-weight: 700;
+    position: relative;
+    background: none !important;
+    -webkit-background-clip: initial !important;
+    -webkit-text-fill-color: initial !important;
+}
+.markdown-content h1::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, rgba(138, 43, 226, 0.1) 0%, rgba(255, 255, 255, 0.02) 50%, transparent 100%);
+    border-left: 6px solid #8a2be2;
+    border-radius: 0 4px 4px 0;
+    z-index: -1;
+    mask-image: linear-gradient(to right, black 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 60%, transparent 100%);
+}
+
+.markdown-content h2 {
+    font-size: 1.6rem !important;
+    color: #cbd5e1 !important;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+}
+
+.markdown-content h3 {
+    font-size: 1.2rem !important;
+    color: #d8b4fe !important;
+    margin-top: 2rem;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: center;
+}
+.markdown-content h3::before {
+    content: "◇";
+    margin-right: 8px;
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+.markdown-content p { margin-bottom: 1.2rem; }
+
+.markdown-content img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 1.5rem auto;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+.markdown-content img:hover {
+    border-color: rgba(0, 255, 255, 0.5);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+/* === 代码块 === */
+.code-wrapper {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.markdown-content pre {
+    background: rgba(30, 30, 35, 0.6) !important;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    padding: 0;
+    border-radius: 10px;
+    margin: 2rem 0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+}
+
+.pre-line-numbers {
+    padding: 1.5rem 10px;
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.25);
+    text-align: right;
+    user-select: none;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.85rem;
+    line-height: 1.5rem !important;
+    min-width: 45px;
+    border-right: 1px solid rgba(0, 255, 255, 0.1);
+}
+
+.pre-code-content {
+    flex-grow: 1;
+    overflow-x: auto;
+    padding: 1.5rem;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.9rem;
+    line-height: 1.5rem !important;
+    background: transparent;
+    color: #e2e8f0;
+}
+.pre-code-content code {
+    background: transparent !important;
+    padding: 0 !important;
+    font-family: inherit !important;
+    line-height: inherit !important;
+}
+.pre-code-content ::selection {
+    background: rgba(0, 255, 255, 0.2);
+    color: #fff;
+}
+
+.copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: rgba(30, 30, 35, 0.8);
+    border: 1px solid rgba(0, 255, 255, 0.3);
+    color: #e0e0e0;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+.copy-btn:hover {
+    background: rgba(0, 255, 255, 0.2);
+    color: #7ee8fa;
+    border-color: #7ee8fa;
+    box-shadow: 0 0 10px rgba(126, 232, 250, 0.3);
+}
+.copy-btn.copied {
+    color: #7ee8fa;
+    border-color: #7ee8fa;
+    box-shadow: 0 0 15px rgba(126, 232, 250, 0.5);
+    background: rgba(126, 232, 250, 0.15);
+}
+
+/* === 内联代码 === */
+.markdown-content :not(pre) > code {
+    background: rgba(0, 255, 255, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #7ee8fa;
+    border: 1px solid rgba(0, 255, 255, 0.1);
+}
+
+/* === 表格 === */
+.markdown-content table {
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    width: 100%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.9rem;
+}
+.markdown-content th {
+    background: rgba(0, 255, 255, 0.1);
+    padding: 10px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+}
+.markdown-content td {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* === 引用块 === */
+.markdown-content blockquote {
+    border-left: 3px solid #00ffff;
+    padding: 10px 20px;
+    margin: 1.5rem 0;
+    background: rgba(0, 255, 255, 0.03);
+    border-radius: 0 8px 8px 0;
+}
+
+/* === GitHub Alerts (NOTE/TIP/WARNING/CAUTION) === */
+.markdown-alert {
+    border-left: 3px solid !important;
+    padding: 10px 20px !important;
+    margin: 1.5rem 0 !important;
+    background: rgba(255, 255, 255, 0.02) !important;
+    border-radius: 0 8px 8px 0 !important;
+}
+.markdown-alert-note { border-left-color: #0969da !important; }
+.markdown-alert-tip { border-left-color: #1a7f37 !important; }
+.markdown-alert-important { border-left-color: #8250df !important; }
+.markdown-alert-warning { border-left-color: #9a6700 !important; }
+.markdown-alert-caution { border-left-color: #cf222e !important; }
+.markdown-alert-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.markdown-alert-note .markdown-alert-title { color: #58a6ff; }
+.markdown-alert-tip .markdown-alert-title { color: #3fb950; }
+.markdown-alert-important .markdown-alert-title { color: #bc8cff; }
+.markdown-alert-warning .markdown-alert-title { color: #d29922; }
+.markdown-alert-caution .markdown-alert-title { color: #f85149; }
+
+/* === 链接 === */
+.markdown-content a {
+    color: #7ee8fa;
+    text-decoration: none;
+    border-bottom: 1px dashed rgba(126, 232, 250, 0.3);
+    transition: all 0.2s;
+}
+.markdown-content a:hover {
+    color: #00ffff;
+    border-bottom-color: #00ffff;
+}
+
+/* === 列表 === */
+.markdown-content ul, .markdown-content ol {
+    padding-left: 1.5rem;
+}
+.markdown-content li {
+    margin-bottom: 0.5rem;
+}
+
+/* === 水平线 === */
+.markdown-content hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin: 2rem 0;
+}
+
+/* === 评论区域 === */
+.comments-section {
+    margin-top: 4rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 2rem;
+}
+
+/* === 回到顶部按钮 === */
+#back-to-top {
+    position: fixed;
+    bottom: 30px; right: 30px;
+    background: rgba(0, 255, 255, 0.1);
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+}
+#back-to-top:hover {
+    background: rgba(0, 255, 255, 0.2);
+    box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+}
+
+/* === 阅读进度条 === */
+#progress-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 9999;
+}
+#reading-progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ffff, #ff00ff);
+    box-shadow: 0 0 10px #00ffff;
+}
+
+/* === 侧边栏目录 (TOC) === */
+.toc-container {
+    position: fixed;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    z-index: 1000;
+    display: flex;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 80vh;
+}
+.toc-container.collapsed {
+    transform: translate(calc(-100% + 30px), -50%);
+}
+.toc-toggle {
+    width: 30px;
+    min-height: 100px;
+    background: rgba(10, 10, 10, 0.6);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: background 0.3s;
+    flex-shrink: 0;
+}
+.toc-toggle:hover { background: rgba(0, 255, 255, 0.15); }
+.toc-toggle .icon {
+    color: #00ffff;
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+}
+.toc-container.collapsed .toc-toggle .icon { transform: rotate(180deg); }
+
+.toc-inner {
+    background: rgba(10, 10, 10, 0.7);
+    border: 1px solid rgba(0, 255, 255, 0.15);
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+    padding: 20px 15px;
+    min-width: 220px;
+    max-width: 280px;
+    overflow-y: auto;
+    backdrop-filter: blur(20px);
+    box-shadow: 5px 0 20px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.3s;
+}
+.toc-container.collapsed .toc-inner {
+    opacity: 0;
+    pointer-events: none;
+}
+.toc-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #00ffff;
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#TableOfContents ul { list-style: none; padding-left: 0; margin: 0; }
+#TableOfContents li { margin: 6px 0; }
+#TableOfContents a {
+    color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    display: block;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+}
+#TableOfContents a:hover {
+    color: #00ffff;
+    background: rgba(0, 255, 255, 0.05);
+}
+#TableOfContents a.active {
+    color: #00ffff;
+    border-left-color: #00ffff;
+    background: rgba(0, 255, 255, 0.05);
+}
+
+/* === 响应式 === */
+@media (max-width: 768px) {
+    #post-container { padding: 40px 5% 80px 5%; }
+    #post-title-main { font-size: 1.8rem; }
+    .toc-container .toc-inner { min-width: 180px; }
+}

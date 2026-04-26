@@ -1,0 +1,36 @@
+{{/*
+  Recursive partial: renders a folder-tree view of pages.
+  Each .md file → a link using only the filename (no extension) as the title.
+  Each subdirectory → a folder group header, followed by its children.
+  Usage: {{ partial "article-tree.html" . }}
+*/}}
+
+{{/* Top-level pages in this directory (not sub-folders) */}}
+{{ range .Pages }}
+  {{ if not .IsSection }}
+    {{ $name := "" }}
+    {{ with .File }}
+      {{ $name = .ContentBaseName | default .BaseFileName }}
+    {{ end }}
+    {{ if not $name }}{{ $name = .Title }}{{ end }}
+    <a href="{{ .RelPermalink }}" class="article-item article-item-top">
+      📄 {{ $name }}
+    </a>
+  {{ end }}
+{{ end }}
+
+{{/* Subdirectories as folder groups */}}
+{{ range .Sections }}
+  <div class="folder-group">
+    {{ $folderName := .Title }}
+    {{ with .File }}
+      {{ $folderName = .ContentBaseName | default $folderName }}
+    {{ end }}
+    <div class="folder-header">
+      <span class="folder-icon">📁</span>
+      <span>{{ $folderName }}</span>
+      <span class="folder-count">{{ len .Pages }} 篇</span>
+    </div>
+    {{ partial "article-tree.html" . }}
+  </div>
+{{ end }}

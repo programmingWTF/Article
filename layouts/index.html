@@ -1,0 +1,89 @@
+{{ define "main" }}
+<div id="overlay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 800px; max-height: 95vh; overflow-y: auto;">
+
+    <h1 style="text-align: center; margin-bottom: 0.3rem;">📂 文章列表</h1>
+    <p style="text-align: center; color: #9ca3af; font-size: 0.85rem; margin-bottom: 2rem;">
+        {{ $posts := where .Site.RegularPages "Section" "posts" }}
+        {{ len $posts }} 篇文章
+    </p>
+
+    <div class="posts-container" style="padding: 0 1rem; text-align: left;">
+        {{/* 获取 posts section 及其子目录 */}}
+        {{ $postsSection := .Site.GetPage "section" "posts" }}
+        {{ partial "article-tree.html" $postsSection }}
+    </div>
+
+</div>
+
+<style>
+    html, body { overflow: hidden; height: 100%; }
+    h1 {
+        font-size: 2rem;
+        background: linear-gradient(120deg, #00ffff, #ff00ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* === 文件夹样式 === */
+    .folder-group { margin-bottom: 0.6rem; }
+    .folder-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: rgba(0, 255, 255, 0.06);
+        border: 1px solid rgba(0, 255, 255, 0.12);
+        cursor: default;
+        margin-bottom: 4px;
+        margin-top: 8px;
+        font-weight: 600;
+        color: rgba(0, 255, 255, 0.85);
+        font-size: 0.92rem;
+        transition: background 0.2s;
+    }
+    .folder-header:hover { background: rgba(0, 255, 255, 0.1); }
+    .folder-icon { font-size: 1rem; }
+    .folder-count {
+        font-size: 0.7rem;
+        color: rgba(0,255,255,0.45);
+        margin-left: auto;
+    }
+
+    /* === 文章条目 === */
+    .article-item {
+        display: block;
+        padding: 10px 14px;
+        margin: 2px 0 2px 24px;
+        border-radius: 6px;
+        color: #00ffff;
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+    .article-item:hover {
+        background: rgba(0, 255, 255, 0.08);
+        border-color: rgba(0, 255, 255, 0.25);
+        transform: translateX(6px);
+        text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+    .article-item.is-root {
+        margin-left: 0;
+    }
+
+    /* 进入动画 */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .article-item, .folder-header {
+        animation: fadeInUp 0.4s ease backwards;
+    }
+    {{ range $i := seq 0 100 }}
+    .article-item:nth-child({{ $i }}), .folder-header:nth-child({{ $i }}) {
+        animation-delay: {{ mul $i 0.04 }}s;
+    }
+    {{ end }}
+</style>
+{{ end }}

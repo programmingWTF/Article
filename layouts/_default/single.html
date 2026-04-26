@@ -1,0 +1,248 @@
+{{ define "main" }}
+<!-- 顶部阅读进度条 -->
+<div id="progress-container" style="position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: rgba(255,255,255,0.05); z-index: 9999;">
+    <div id="reading-progress" style="height: 100%; width: 0%; background: linear-gradient(90deg, #00ffff, #ff00ff); box-shadow: 0 0 10px #00ffff; transition: width 0.1s;"></div>
+</div>
+
+<!-- 侧边栏目录 (TOC) -->
+<nav class="toc-container" id="toc-main">
+    <div class="toc-toggle" id="toc-toggler" title="折叠/展开目录">
+        <span class="icon">❮</span>
+    </div>
+    <div class="toc-inner">
+        <div class="toc-title">
+            <i class="icon">📜</i>
+            <span>章节目录</span>
+        </div>
+        <div id="TableOfContents">
+            {{ .TableOfContents }}
+        </div>
+    </div>
+</nav>
+
+<div id="post-container" style="position: relative; z-index: 2; padding: 60px 10% 100px 10%; max-width: 900px; margin: 0 auto;">
+
+    <div style="margin-bottom: 2rem;">
+        <a href="/" style="color: #9ca3af; text-decoration: none; font-size: 0.9rem; transition: color 0.3s;" onmouseover="this.style.color='#00ffff'" onmouseout="this.style.color='#9ca3af'">
+            ← 返回文章列表
+        </a>
+    </div>
+
+    {{ $name := .File.ContentBaseName | default .File.BaseFileName | default .Title }}
+    <h1 style="font-size: 2.5rem; background: linear-gradient(120deg, #00ffff, #ff00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;" id="post-title-main">
+        {{ $name }}
+    </h1>
+
+    <article class="markdown-content" style="line-height: 1.8; color: #d1d5db;">
+        {{ .Content }}
+    </article>
+
+    <!-- 评论留言系统 -->
+    <div class="comments-section" style="margin-top: 4rem; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 2rem;">
+        <h3 style="color: #00ffff; margin-bottom: 1rem;">留言与评论</h3>
+        <script src="https://utteranc.es/client.js"
+                repo="programmingWTF/Article"
+                issue-term="pathname"
+                theme="photon-dark"
+                crossorigin="anonymous"
+                async>
+        </script>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <button id="back-to-top" style="display: none; position: fixed; bottom: 30px; right: 30px; background: rgba(0, 255, 255, 0.1); border: 1px solid #00ffff; color: #00ffff; padding: 10px 15px; border-radius: 5px; cursor: pointer; backdrop-filter: blur(5px); z-index: 100; transition: all 0.3s; box-shadow: 0 0 10px rgba(0,255,255,0.2);">
+        ↑ Top
+    </button>
+
+    <div style="margin-top: 3rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem;">
+        <a href="/" class="btn github-btn">← 返回列表</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const codeBlocks = document.querySelectorAll('.markdown-content pre');
+
+    codeBlocks.forEach(function(pre) {
+        const wrapper = document.createElement('div');
+        wrapper.style.position = 'relative';
+        wrapper.style.marginBottom = '1.5rem';
+        wrapper.className = 'code-wrapper';
+
+        pre.parentNode.insertBefore(wrapper, pre);
+
+        const codeElement = pre.querySelector('code');
+        const codeText = (codeElement ? codeElement.textContent : pre.textContent).replace(/\n$/, '');
+        const lines = codeText.split('\n');
+        let lineCount = lines.length;
+
+        const lineNumbersHTML = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n');
+
+        const lineNumbersDiv = document.createElement('div');
+        lineNumbersDiv.className = 'pre-line-numbers';
+        lineNumbersDiv.style.whiteSpace = 'pre';
+        lineNumbersDiv.innerText = lineNumbersHTML;
+
+        const codeContentDiv = document.createElement('div');
+        codeContentDiv.className = 'pre-code-content';
+        codeContentDiv.style.whiteSpace = 'pre';
+
+        while (pre.firstChild) {
+            codeContentDiv.appendChild(pre.firstChild);
+        }
+
+        pre.appendChild(lineNumbersDiv);
+        pre.appendChild(codeContentDiv);
+
+        wrapper.appendChild(pre);
+        pre.style.margin = '0';
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.innerHTML = '📋 复制';
+
+        copyBtn.addEventListener('click', function() {
+            navigator.clipboard.writeText(codeText).then(function() {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '✨ 已复制!';
+                copyBtn.classList.add('copied');
+
+                setTimeout(function() {
+                    copyBtn.innerHTML = '📋 复制';
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Copy failed', err);
+            });
+        });
+
+        wrapper.appendChild(copyBtn);
+    });
+
+    // === 侧边栏 TOC 逻辑 ===
+    const tocLinks = document.querySelectorAll('#TableOfContents a');
+    const headers = document.querySelectorAll('.markdown-content h1, .markdown-content h2, .markdown-content h3');
+    const tocInner = document.querySelector('.toc-inner');
+    const tocContainer = document.getElementById('toc-main');
+    const tocToggler = document.getElementById('toc-toggler');
+    window.isTOCScrolling = false;
+    let tocScrollTimer = null;
+
+    if (tocToggler && tocContainer) {
+        tocToggler.addEventListener('click', () => {
+            tocContainer.classList.toggle('collapsed');
+            if (tocContainer.classList.contains('collapsed')) {
+                localStorage.setItem('toc-collapsed', 'true');
+            } else {
+                localStorage.setItem('toc-collapsed', 'false');
+            }
+        });
+        if (localStorage.getItem('toc-collapsed') === 'true' || window.innerWidth < 1200) {
+            tocContainer.classList.add('collapsed');
+        }
+    }
+
+    tocLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            window.isTOCScrolling = true;
+            if (tocScrollTimer) clearTimeout(tocScrollTimer);
+            tocScrollTimer = setTimeout(() => { window.isTOCScrolling = false; }, 1000);
+        });
+    });
+
+    const backToTopBtn = document.getElementById('back-to-top');
+    const progressBar = document.getElementById('reading-progress');
+
+    window.addEventListener('scroll', () => {
+        let current = "";
+        const threshold = 160;
+
+        headers.forEach(header => {
+            const headerTop = header.getBoundingClientRect().top;
+            if (headerTop <= threshold) {
+                current = header.getAttribute('id');
+            }
+        });
+
+        if (current) {
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                    if (tocInner && !window.isTOCScrolling) {
+                        const tocRect = tocInner.getBoundingClientRect();
+                        const linkRect = link.getBoundingClientRect();
+                        const linkRelativeTop = linkRect.top - tocRect.top + tocInner.scrollTop;
+                        const containerHeight = tocInner.clientHeight;
+                        const targetScroll = linkRelativeTop - (containerHeight / 2) + (linkRect.height / 2);
+                        tocInner.scrollTo({ top: targetScroll, behavior: 'smooth' });
+                    }
+                }
+            });
+        }
+
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+        const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+        const scrollPercent = (scrollTop / (scrollHeight - clientHeight)) * 100;
+        if(progressBar) progressBar.style.width = scrollPercent + '%';
+
+        if (backToTopBtn) {
+            backToTopBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
+        }
+    });
+
+    if (backToTopBtn) {
+        backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        backToTopBtn.onmouseenter = () => { backToTopBtn.style.background = 'rgba(0, 255, 255, 0.2)'; backToTopBtn.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.5)'; };
+        backToTopBtn.onmouseleave = () => { backToTopBtn.style.background = 'rgba(0, 255, 255, 0.1)'; backToTopBtn.style.boxShadow = '0 0 10px rgba(0, 255, 255, 0.2)'; };
+    }
+
+    // === 图片放大功能 (Lightbox) ===
+    const images = document.querySelectorAll('.markdown-content img');
+    images.forEach(img => {
+        img.style.cursor = 'zoom-in';
+        img.style.borderRadius = '5px';
+        img.style.transition = 'box-shadow 0.3s';
+        img.addEventListener('mouseenter', () => { img.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.3)'; });
+        img.addEventListener('mouseleave', () => { img.style.boxShadow = 'none'; });
+        img.addEventListener('click', () => {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.85);backdrop-filter:blur(5px);z-index:10000;display:flex;justify-content:center;align-items:center;cursor:zoom-out;opacity:0;transition:opacity 0.3s';
+            const zoomedImg = document.createElement('img');
+            zoomedImg.src = img.src;
+            zoomedImg.style.cssText = 'max-width:90%;max-height:90%;border-radius:5px;box-shadow:0 0 30px rgba(0,255,255,0.5);transform:scale(0.9);transition:transform 0.3s';
+            overlay.appendChild(zoomedImg);
+            document.body.appendChild(overlay);
+            requestAnimationFrame(() => { overlay.style.opacity = '1'; zoomedImg.style.transform = 'scale(1)'; });
+            overlay.addEventListener('click', () => { overlay.style.opacity = '0'; zoomedImg.style.transform = 'scale(0.9)'; setTimeout(() => overlay.remove(), 300); });
+        });
+    });
+
+    // === GitHub Alerts ===
+    const alerts = {
+        NOTE:     { icon: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1.5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>', title: 'Note' },
+        TIP:      { icon: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5c-2.363 0-4.5.307-4.5 3.5 0 1.556.8 3 2 3.842v1.158h5V8.842c1.2-.842 2-2.286 2-3.842 0-3.193-2.137-3.5-4.5-3.5ZM4.11 5.455c.02-1.222.181-2.455 3.89-2.455h.001c3.709 0 3.87 1.233 3.89 2.455C11.666 7.425 9.5 8 8 8s-3.666-.575-3.89-2.545ZM5.5 11h5v.5h-5V11Zm0 1.5h5v.5h-5v-.5Zm0 1.5h5v.5h-5v-.5Z"></path></svg>', title: 'Tip' },
+        IMPORTANT:{ icon: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>', title: 'Important' },
+        WARNING:  { icon: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.03 11.315c.665 1.248-.245 2.638-1.543 2.638H2.012c-1.298 0-2.208-1.39-1.543-2.638L6.457 1.047ZM8 5.5a.75.75 0 0 0-.75.75v3.5a.75.75 0 0 0 1.5 0v-3.5A.75.75 0 0 0 8 5.5Zm0 6.75a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"></path></svg>', title: 'Warning' },
+        CAUTION:  { icon: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>', title: 'Caution' }
+    };
+
+    document.querySelectorAll('.markdown-content blockquote').forEach(blockquote => {
+        const firstP = blockquote.querySelector('p:first-child');
+        if (!firstP) return;
+        const match = firstP.innerHTML.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i);
+        if (match) {
+            const type = match[1].toUpperCase();
+            const config = alerts[type];
+            blockquote.classList.add('markdown-alert', `markdown-alert-${type.toLowerCase()}`);
+            firstP.innerHTML = firstP.innerHTML.replace(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i, '');
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'markdown-alert-title';
+            titleDiv.innerHTML = `${config.icon}${config.title}`;
+            blockquote.insertBefore(titleDiv, firstP);
+        }
+    });
+});
+</script>
+{{ end }}
